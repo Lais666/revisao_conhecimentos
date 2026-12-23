@@ -81,6 +81,9 @@ details.txt summary{cursor:pointer;font-weight:700;color:var(--sky);min-height:3
 .verd.ok{color:#1f8a4c}.verd.bad{color:var(--pink)}
 .res{text-align:center;padding:10px}
 .res .big{font-size:52px;font-weight:300;line-height:1.05;color:var(--sky)}
+.why{font-size:15px;line-height:1.45;padding:8px 12px 10px 50px;margin-top:-4px;border-radius:0 0 10px 10px}
+.why.c{background:#d9f3e4;color:#14532d}.why.e{background:#fbeef2;color:#7a1d3a}
+.why b{font-weight:700}
 .go{margin-top:14px;background:var(--pink);color:#fff;font-weight:700}
 
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--sky);font-weight:700}}
@@ -99,7 +102,7 @@ details.txt summary{cursor:pointer;font-weight:700;color:var(--sky);min-height:3
 
 <section class="band sim" id="simulado"><div class="wrap">
 <h2>Simulados por matéria</h2>
-<p class="sub">225 questões no estilo FGV, com a explicação de cada alternativa logo depois de responder. Escolha a matéria:</p>
+<p class="sub">225 questões no estilo FGV, e, ao responder, cada alternativa mostra por que está certa ou errada. Escolha a matéria:</p>
 <div class="picks" id="picks"><span class="sub">Carregando questões…</span></div>
 <div id="qarea"></div>
 </div></section>
@@ -338,8 +341,9 @@ qa.innerHTML=`<div class="qbox"><div class="qhead"><span>${sim.n}</span><span>Qu
 ${q.t?`<details class="txt"><summary>Ler o texto de apoio</summary>${D.textos[q.t]}</details>`:''}
 <div class="qtext">${q.s}</div><ol class="alts">${q.o.map((o,i)=>`<li><button data-i="${i}"><b>${'ABCDE'[i]}</b><span>${o}</span></button></li>`).join('')}</ol><div id="fb"></div></div>`}
 function answer(i){if(answered)return;answered=true;const q=sim.q[ord[pos]],ok=i===q.a;if(ok)score++;
-qa.querySelectorAll('.alts button').forEach(b=>{const k=+b.dataset.i;b.disabled=true;if(k===q.a)b.classList.add('right');else if(k===i)b.classList.add('wrong')});
-document.getElementById('fb').innerHTML=`<div class="exp"><div class="verd ${ok?'ok':'bad'}">${ok?'Acertou!':'Errou. A resposta é '+'ABCDE'[q.a]+'.'}</div>${q.e}</div><button class="ok" id="nx" style="margin-top:12px;width:100%">${pos+1<ord.length?'Próxima questão':'Ver resultado'}</button>`;
+qa.querySelectorAll('.alts button').forEach(b=>{const k=+b.dataset.i;b.disabled=true;if(k===q.a)b.classList.add('right');else if(k===i)b.classList.add('wrong');
+if(q.x&&q.x[k]){const d=document.createElement('div');const t=q.x[k].replace(/^(Correta|Errada):\s*/,'');d.className='why '+(k===q.a?'c':'e');d.innerHTML='<b>'+(k===q.a?'✔ Certa: ':'✘ Errada: ')+'</b>';d.appendChild(document.createTextNode(t));b.parentNode.appendChild(d)}});
+document.getElementById('fb').innerHTML=`<div class="exp"><div class="verd ${ok?'ok':'bad'}">${ok?'Acertou!':'Errou. A resposta é '+'ABCDE'[q.a]+'.'}</div>${q.x?'<p style="margin:0">Veja acima, embaixo de cada alternativa, por que ela está certa ou errada.</p><details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;min-height:32px">Comentário completo do professor</summary>'+q.e+'</details>':q.e}</div><button class="ok" id="nx" style="margin-top:12px;width:100%">${pos+1<ord.length?'Próxima questão':'Ver resultado'}</button>`;
 document.getElementById('nx').onclick=()=>{pos++;show();document.getElementById('simulado').scrollIntoView({behavior:'smooth'})}}
 picks.addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)start(b.dataset.id)});
 qa.addEventListener('click',e=>{const b=e.target.closest('.alts button');if(b)answer(+b.dataset.i)});
